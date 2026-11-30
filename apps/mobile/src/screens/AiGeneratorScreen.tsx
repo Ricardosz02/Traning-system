@@ -20,6 +20,16 @@ type Experience = "Początkujący" | "Średniozaawansowany" | "Zaawansowany";
 type Equipment =
   "Siłownia (Pełny sprzęt)" | "Kalistenika (Drążek/Poręcze)" | "Tylko Hantle";
 
+const WEEK_DAYS = [
+  { id: 1, short: "Pn", full: "Poniedziałek" },
+  { id: 2, short: "Wt", full: "Wtorek" },
+  { id: 3, short: "Śr", full: "Środa" },
+  { id: 4, short: "Cz", full: "Czwartek" },
+  { id: 5, short: "Pt", full: "Piątek" },
+  { id: 6, short: "So", full: "Sobota" },
+  { id: 7, short: "Nd", full: "Niedziela" },
+];
+
 export default function AiGeneratorScreen() {
   const navigation = useNavigation<any>();
 
@@ -32,13 +42,34 @@ export default function AiGeneratorScreen() {
   const [selectedEquipment, setSelectedEquipment] = useState<Equipment | null>(
     null,
   );
+  const [selectedDays, setSelectedDays] = useState<number[]>([1, 3, 5]);
   const [isLoading, setIsLoading] = useState(false);
 
+  const toggleDay = (dayId: number) => {
+    setSelectedDays((prev) => {
+      if (prev.includes(dayId)) {
+        return prev.filter((d) => d !== dayId);
+      }
+      return [...prev, dayId].sort((a, b) => a - b);
+    });
+  };
+
+  const formatDaysCount = (count: number) => {
+    if (count === 0) return "Wybierz przynajmniej 1 dzień";
+    if (count === 1) return "Wybrano: 1 dzień w tygodniu";
+    return `Wybrano: ${count} dni w tygodniu`;
+  };
+
   const handleGeneratePlan = async () => {
-    if (!selectedGoal || !selectedExperience || !selectedEquipment) {
+    if (
+      !selectedGoal ||
+      !selectedExperience ||
+      !selectedEquipment ||
+      selectedDays.length === 0
+    ) {
       Alert.alert(
         "Błąd",
-        "Proszę zaznaczyć wszystkie opcje przed wygenerowaniem planu.",
+        "Proszę zaznaczyć wszystkie opcje oraz przynajmniej jeden dzień treningowy.",
       );
       return;
     }
@@ -54,6 +85,7 @@ export default function AiGeneratorScreen() {
         selectedExperience,
         selectedEquipment,
         exercisesFromDB,
+        selectedDays,
       );
 
       navigation.navigate("CreatePlan", {
@@ -102,6 +134,12 @@ export default function AiGeneratorScreen() {
       </Text>
     </TouchableOpacity>
   );
+
+  const isFormIncomplete =
+    !selectedGoal ||
+    !selectedExperience ||
+    !selectedEquipment ||
+    selectedDays.length === 0;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
@@ -179,22 +217,60 @@ export default function AiGeneratorScreen() {
           />
         </View>
 
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.textMuted }]}>
+            4. W jakie dni chcesz trenować?
+          </Text>
+
+          <View style={styles.daysRow}>
+            {WEEK_DAYS.map((day) => {
+              const isSelected = selectedDays.includes(day.id);
+              return (
+                <TouchableOpacity
+                  key={day.id}
+                  style={[
+                    styles.dayChip,
+                    {
+                      backgroundColor: theme.surface,
+                      borderColor: theme.border,
+                    },
+                    isSelected && {
+                      backgroundColor: theme.primary,
+                      borderColor: theme.primary,
+                    },
+                  ]}
+                  onPress={() => toggleDay(day.id)}
+                >
+                  <Text
+                    style={[
+                      styles.dayChipText,
+                      { color: theme.text },
+                      isSelected && { color: theme.primaryText },
+                    ]}
+                  >
+                    {day.short}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <Text style={[styles.daysCounter, { color: theme.textMuted }]}>
+            {formatDaysCount(selectedDays.length)}
+          </Text>
+        </View>
+
         <TouchableOpacity
           style={[
             styles.generateButton,
             { backgroundColor: "#2845eb" },
-            (!selectedGoal ||
-              !selectedExperience ||
-              !selectedEquipment ||
-              isLoading) && { backgroundColor: theme.border, opacity: 0.7 },
+            (isFormIncomplete || isLoading) && {
+              backgroundColor: theme.border,
+              opacity: 0.7,
+            },
           ]}
           onPress={handleGeneratePlan}
-          disabled={
-            isLoading ||
-            !selectedGoal ||
-            !selectedExperience ||
-            !selectedEquipment
-          }
+          disabled={isLoading || isFormIncomplete}
         >
           {isLoading ? (
             <ActivityIndicator color="#fff" />
@@ -239,6 +315,28 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   optionText: { fontSize: 16, textAlign: "center", fontWeight: "500" },
+  daysRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 6,
+  },
+  dayChip: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dayChipText: {
+    fontSize: 14,
+    fontWeight: "bold",
+  },
+  daysCounter: {
+    fontSize: 13,
+    textAlign: "center",
+    marginTop: 10,
+  },
   generateButton: {
     paddingVertical: 18,
     borderRadius: 12,

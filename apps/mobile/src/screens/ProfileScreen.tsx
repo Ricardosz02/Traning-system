@@ -351,271 +351,282 @@ export const ProfileScreen = () => {
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.primary }}>
       <StatusBar barStyle="light-content" />
 
-      <View
-        style={[
-          styles.header,
-          { backgroundColor: theme.primary, borderBottomWidth: 0 },
-        ]}
-      >
-        <Text style={[styles.headerTitle, { color: "#ffffff" }]}>
-          Twój Profil
-        </Text>
-      </View>
-
-      <ScrollView
-        style={[styles.container, { backgroundColor: theme.background }]}
-      >
+      <View style={{ flex: 1, backgroundColor: theme.background }}>
         <View
           style={[
-            styles.profileHeader,
-            { backgroundColor: theme.surface, borderBottomColor: theme.border },
+            styles.header,
+            { backgroundColor: theme.primary, borderBottomWidth: 0 },
           ]}
         >
-          <TouchableOpacity
-            onPress={handlePickImage}
-            activeOpacity={0.8}
-            style={styles.avatarContainer}
-          >
-            {avatarUrl ? (
-              <Image
-                source={{ uri: avatarUrl }}
-                style={[styles.avatar, { borderColor: theme.primary }]}
-              />
-            ) : (
-              <View
-                style={[
-                  styles.avatar,
-                  styles.avatarPlaceholder,
-                  { borderColor: theme.primary },
-                ]}
-              >
-                <Ionicons name="person" size={50} color={theme.textMuted} />
-              </View>
-            )}
-            <View
-              style={[
-                styles.cameraBadge,
-                { backgroundColor: theme.primary, borderColor: theme.surface },
-              ]}
-            >
-              <Ionicons name="camera" size={14} color={theme.primaryText} />
-            </View>
-          </TouchableOpacity>
-          <Text style={[styles.userName, { color: theme.text }]}>
-            {profileData?.display_name || "Użytkownik"}
+          <Text style={[styles.headerTitle, { color: "#ffffff" }]}>
+            Twój Profil
           </Text>
-          <Text style={[styles.userEmail, { color: theme.textMuted }]}>
-            {user?.email}
-          </Text>
+        </View>
 
+        <ScrollView
+          style={[styles.container, { backgroundColor: theme.background }]}
+          contentContainerStyle={{ paddingBottom: 90 }}
+        >
           <View
             style={[
-              styles.statsBar,
+              styles.profileHeader,
               {
-                backgroundColor: theme.background,
-                borderColor: theme.border,
+                backgroundColor: theme.surface,
+                borderBottomColor: theme.border,
               },
             ]}
           >
-            <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: theme.text }]}>
-                {formattedWeight}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                Waga
-              </Text>
-            </View>
-
-            <View
-              style={[styles.statDivider, { backgroundColor: theme.border }]}
-            />
-
-            <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: theme.text }]}>
-                {profileData?.height ? `${profileData.height} cm` : "—"}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                Wzrost
-              </Text>
-            </View>
-
-            <View
-              style={[styles.statDivider, { backgroundColor: theme.border }]}
-            />
-
-            <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: theme.primary }]}>
-                {workoutsCount}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                Treningi
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
-            AKTYWNOŚĆ
-          </Text>
-          <View style={[styles.card, { backgroundColor: theme.surface }]}>
-            <SettingsRow
-              icon="body-outline"
-              title="Moje Wymiary"
-              onPress={() => navigation.navigate("Measurements")}
-            />
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
-            KONTO
-          </Text>
-          <View style={[styles.card, { backgroundColor: theme.surface }]}>
-            <SettingsRow
-              icon="person-outline"
-              title="Edytuj dane profilowe"
-              onPress={() => setIsEditModalVisible(true)}
-            />
-            <SettingsRow
-              icon="mail-outline"
-              title="Zmień adres e-mail"
-              onPress={() => setIsEmailModalVisible(true)}
-            />
-            <SettingsRow
-              icon="lock-closed-outline"
-              title="Zmień hasło"
-              onPress={() => setIsPasswordModalVisible(true)}
-            />
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
-            PREFERENCJE TRENINGOWE
-          </Text>
-          <View style={[styles.card, { backgroundColor: theme.surface }]}>
-            <SettingsRow
-              icon="barbell-outline"
-              title="Jednostka wagi"
-              rightElement={
-                <View style={styles.unitToggleContainer}>
-                  <TouchableOpacity
-                    style={[
-                      styles.unitBtn,
-                      weightUnit === "kg" && { backgroundColor: theme.primary },
-                    ]}
-                    onPress={() => setWeightUnit("kg")}
-                  >
-                    <Text
-                      style={[
-                        styles.unitBtnText,
-                        {
-                          color:
-                            weightUnit === "kg"
-                              ? theme.primaryText
-                              : theme.textMuted,
-                        },
-                      ]}
-                    >
-                      KG
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.unitBtn,
-                      weightUnit === "lbs" && {
-                        backgroundColor: theme.primary,
-                      },
-                    ]}
-                    onPress={() => setWeightUnit("lbs")}
-                  >
-                    <Text
-                      style={[
-                        styles.unitBtnText,
-                        {
-                          color:
-                            weightUnit === "lbs"
-                              ? theme.primaryText
-                              : theme.textMuted,
-                        },
-                      ]}
-                    >
-                      LBS
-                    </Text>
-                  </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handlePickImage}
+              activeOpacity={0.8}
+              style={styles.avatarContainer}
+            >
+              {avatarUrl ? (
+                <Image
+                  source={{ uri: avatarUrl }}
+                  style={[styles.avatar, { borderColor: theme.primary }]}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.avatar,
+                    styles.avatarPlaceholder,
+                    { borderColor: theme.primary },
+                  ]}
+                >
+                  <Ionicons name="person" size={50} color={theme.textMuted} />
                 </View>
-              }
-            />
-            <SettingsRow
-              icon="phone-portrait-outline"
-              title="Wibracje stopera"
-              rightElement={
-                <Switch
-                  value={vibrationEnabled}
-                  onValueChange={toggleVibration}
-                  trackColor={{ false: "#767577", true: theme.primary }}
-                  thumbColor={Platform.OS === "ios" ? "#ffffff" : "#f4f3f4"}
-                />
-              }
-            />
-          </View>
-        </View>
+              )}
+              <View
+                style={[
+                  styles.cameraBadge,
+                  {
+                    backgroundColor: theme.primary,
+                    borderColor: theme.surface,
+                  },
+                ]}
+              >
+                <Ionicons name="camera" size={14} color={theme.primaryText} />
+              </View>
+            </TouchableOpacity>
+            <Text style={[styles.userName, { color: theme.text }]}>
+              {profileData?.display_name || "Użytkownik"}
+            </Text>
+            <Text style={[styles.userEmail, { color: theme.textMuted }]}>
+              {user?.email}
+            </Text>
 
-        <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
-            WYGLĄD
-          </Text>
-          <View style={[styles.card, { backgroundColor: theme.surface }]}>
-            <SettingsRow
-              icon={isDarkMode ? "moon" : "sunny-outline"}
-              title={isDarkMode ? "Tryb ciemny" : "Tryb jasny"}
-              rightElement={
-                <Switch
-                  value={isDarkMode}
-                  onValueChange={toggleTheme}
-                  trackColor={{ false: "#767577", true: theme.primary }}
-                  thumbColor={Platform.OS === "ios" ? "#ffffff" : "#f4f3f4"}
-                />
-              }
-            />
-          </View>
-        </View>
+            <View
+              style={[
+                styles.statsBar,
+                {
+                  backgroundColor: theme.background,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <View style={styles.statItem}>
+                <Text style={[styles.statValue, { color: theme.text }]}>
+                  {formattedWeight}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  Waga
+                </Text>
+              </View>
 
-        <View style={styles.section}>
-          <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
-            O APLIKACJI
-          </Text>
-          <View style={[styles.card, { backgroundColor: theme.surface }]}>
-            <SettingsRow
-              icon="information-circle-outline"
-              title="Wersja aplikacji"
-              value="1.0.0"
-            />
-            <SettingsRow
-              icon="document-text-outline"
-              title="Regulamin i Prywatność"
-              onPress={() => handleNotImplemented("Regulamin")}
-            />
-            <SettingsRow
-              icon="bug-outline"
-              title="Zgłoś błąd"
-              onPress={handleReportBug}
-            />
-          </View>
-        </View>
+              <View
+                style={[styles.statDivider, { backgroundColor: theme.border }]}
+              />
 
-        <View style={[styles.section, { marginBottom: 40 }]}>
-          <View style={[styles.card, { backgroundColor: theme.surface }]}>
-            <SettingsRow
-              icon="log-out-outline"
-              title="Wyloguj się"
-              isDestructive={true}
-              onPress={handleLogout}
-            />
+              <View style={styles.statItem}>
+                <Text style={[styles.statValue, { color: theme.text }]}>
+                  {profileData?.height ? `${profileData.height} cm` : "—"}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  Wzrost
+                </Text>
+              </View>
+
+              <View
+                style={[styles.statDivider, { backgroundColor: theme.border }]}
+              />
+
+              <View style={styles.statItem}>
+                <Text style={[styles.statValue, { color: theme.primary }]}>
+                  {workoutsCount}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  Treningi
+                </Text>
+              </View>
+            </View>
           </View>
-        </View>
-      </ScrollView>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
+              AKTYWNOŚĆ
+            </Text>
+            <View style={[styles.card, { backgroundColor: theme.surface }]}>
+              <SettingsRow
+                icon="body-outline"
+                title="Moje Wymiary"
+                onPress={() => navigation.navigate("Measurements")}
+              />
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
+              KONTO
+            </Text>
+            <View style={[styles.card, { backgroundColor: theme.surface }]}>
+              <SettingsRow
+                icon="person-outline"
+                title="Edytuj dane profilowe"
+                onPress={() => setIsEditModalVisible(true)}
+              />
+              <SettingsRow
+                icon="mail-outline"
+                title="Zmień adres e-mail"
+                onPress={() => setIsEmailModalVisible(true)}
+              />
+              <SettingsRow
+                icon="lock-closed-outline"
+                title="Zmień hasło"
+                onPress={() => setIsPasswordModalVisible(true)}
+              />
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
+              PREFERENCJE TRENINGOWE
+            </Text>
+            <View style={[styles.card, { backgroundColor: theme.surface }]}>
+              <SettingsRow
+                icon="barbell-outline"
+                title="Jednostka wagi"
+                rightElement={
+                  <View style={styles.unitToggleContainer}>
+                    <TouchableOpacity
+                      style={[
+                        styles.unitBtn,
+                        weightUnit === "kg" && {
+                          backgroundColor: theme.primary,
+                        },
+                      ]}
+                      onPress={() => setWeightUnit("kg")}
+                    >
+                      <Text
+                        style={[
+                          styles.unitBtnText,
+                          {
+                            color:
+                              weightUnit === "kg"
+                                ? theme.primaryText
+                                : theme.textMuted,
+                          },
+                        ]}
+                      >
+                        KG
+                      </Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.unitBtn,
+                        weightUnit === "lbs" && {
+                          backgroundColor: theme.primary,
+                        },
+                      ]}
+                      onPress={() => setWeightUnit("lbs")}
+                    >
+                      <Text
+                        style={[
+                          styles.unitBtnText,
+                          {
+                            color:
+                              weightUnit === "lbs"
+                                ? theme.primaryText
+                                : theme.textMuted,
+                          },
+                        ]}
+                      >
+                        LBS
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                }
+              />
+              <SettingsRow
+                icon="phone-portrait-outline"
+                title="Wibracje stopera"
+                rightElement={
+                  <Switch
+                    value={vibrationEnabled}
+                    onValueChange={toggleVibration}
+                    trackColor={{ false: "#767577", true: theme.primary }}
+                    thumbColor={Platform.OS === "ios" ? "#ffffff" : "#f4f3f4"}
+                  />
+                }
+              />
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
+              WYGLĄD
+            </Text>
+            <View style={[styles.card, { backgroundColor: theme.surface }]}>
+              <SettingsRow
+                icon={isDarkMode ? "moon" : "sunny-outline"}
+                title={isDarkMode ? "Tryb ciemny" : "Tryb jasny"}
+                rightElement={
+                  <Switch
+                    value={isDarkMode}
+                    onValueChange={toggleTheme}
+                    trackColor={{ false: "#767577", true: theme.primary }}
+                    thumbColor={Platform.OS === "ios" ? "#ffffff" : "#f4f3f4"}
+                  />
+                }
+              />
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
+              O APLIKACJI
+            </Text>
+            <View style={[styles.card, { backgroundColor: theme.surface }]}>
+              <SettingsRow
+                icon="information-circle-outline"
+                title="Wersja aplikacji"
+                value="1.0.0"
+              />
+              <SettingsRow
+                icon="document-text-outline"
+                title="Regulamin i Prywatność"
+                onPress={() => handleNotImplemented("Regulamin")}
+              />
+              <SettingsRow
+                icon="bug-outline"
+                title="Zgłoś błąd"
+                onPress={handleReportBug}
+              />
+            </View>
+          </View>
+
+          <View style={[styles.section, { marginBottom: 40 }]}>
+            <View style={[styles.card, { backgroundColor: theme.surface }]}>
+              <SettingsRow
+                icon="log-out-outline"
+                title="Wyloguj się"
+                isDestructive={true}
+                onPress={handleLogout}
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </View>
 
       <Modal
         visible={isEditModalVisible}
@@ -943,6 +954,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     minHeight: 56,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   headerTitle: { fontSize: 20, fontWeight: "bold" },
   profileHeader: {

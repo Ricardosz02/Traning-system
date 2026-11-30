@@ -64,23 +64,35 @@ export const CreatePlanScreen = () => {
   useEffect(() => {
     if (route.params?.generatedPlan && route.params?.isFromAI) {
       const aiExercises: DraftExercise[] = route.params.generatedPlan.map(
-        (ex: any) => ({
-          exercise_id: ex.exercise_id,
-          name: ex.name,
-          day_of_week: selectedDay,
-          target_sets: ex.target_sets,
-          target_reps: ex.target_reps,
-          rest_time: ex.rest_time || 90,
-        }),
+        (ex: any) => {
+          const parsedDay = Number(ex.day_of_week);
+          const validDay =
+            parsedDay >= 1 && parsedDay <= 7 ? parsedDay : selectedDay;
+
+          return {
+            exercise_id: ex.exercise_id,
+            name: ex.name,
+            day_of_week: validDay,
+            target_sets: Number(ex.target_sets) || 3,
+            target_reps: String(ex.target_reps || "8-12"),
+            rest_time: Number(ex.rest_time) || 90,
+          };
+        },
       );
 
-      setDraftExercises((prev) => [...prev, ...aiExercises]);
+      setDraftExercises(aiExercises);
+
+      if (aiExercises.length > 0) {
+        const firstDay = Math.min(...aiExercises.map((e) => e.day_of_week));
+        setSelectedDay(firstDay);
+      }
+
       (navigation as any).setParams({
         generatedPlan: undefined,
         isFromAI: undefined,
       });
     }
-  }, [route.params?.generatedPlan, selectedDay, navigation]);
+  }, [route.params?.generatedPlan, route.params?.isFromAI, navigation]);
 
   const handleAddExercise = (exercise: Exercise) => {
     setDraftExercises((prev) => [
@@ -277,34 +289,42 @@ export const CreatePlanScreen = () => {
             showsHorizontalScrollIndicator={false}
             style={styles.daysScroll}
           >
-            {DAYS.map((day) => (
-              <TouchableOpacity
-                key={day.id}
-                style={[
-                  styles.dayBadge,
-                  {
-                    backgroundColor: theme.surface,
-                    borderColor: theme.border,
-                    borderWidth: 1,
-                  },
-                  selectedDay === day.id && {
-                    backgroundColor: theme.primary,
-                    borderColor: theme.primary,
-                  },
-                ]}
-                onPress={() => setSelectedDay(day.id)}
-              >
-                <Text
+            {DAYS.map((day) => {
+              const countForDay = draftExercises.filter(
+                (ex) => ex.day_of_week === day.id,
+              ).length;
+
+              return (
+                <TouchableOpacity
+                  key={day.id}
                   style={[
-                    styles.dayText,
-                    { color: theme.text },
-                    selectedDay === day.id && { color: theme.primaryText },
+                    styles.dayBadge,
+                    {
+                      backgroundColor: theme.surface,
+                      borderColor:
+                        countForDay > 0 ? theme.primary : theme.border,
+                      borderWidth: 1,
+                    },
+                    selectedDay === day.id && {
+                      backgroundColor: theme.primary,
+                      borderColor: theme.primary,
+                    },
                   ]}
+                  onPress={() => setSelectedDay(day.id)}
                 >
-                  {day.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
+                  <Text
+                    style={[
+                      styles.dayText,
+                      { color: theme.text },
+                      selectedDay === day.id && { color: theme.primaryText },
+                    ]}
+                  >
+                    {day.name}
+                    {countForDay > 0 ? ` (${countForDay})` : ""}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </ScrollView>
 
           <View

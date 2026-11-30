@@ -409,189 +409,68 @@ export const TrainingScreen = () => {
       <SafeAreaView style={{ flex: 1, backgroundColor: theme.primary }}>
         <StatusBar barStyle="light-content" />
 
-        <View style={[styles.topBanner, { backgroundColor: theme.primary }]}>
-          <Text style={styles.topBannerTitle}>Trening</Text>
-          <TouchableOpacity
-            style={styles.historyBtn}
-            onPress={() => navigation.navigate("WorkoutHistory")}
-          >
-            <Ionicons name="time-outline" size={22} color="#ffffff" />
-          </TouchableOpacity>
-        </View>
-
-        {isLoadingDashboard ? (
-          <View
-            style={[
-              styles.centerContainer,
-              { backgroundColor: theme.background },
-            ]}
-          >
-            <ActivityIndicator size="large" color={theme.primary} />
+        <View style={{ flex: 1, backgroundColor: theme.background }}>
+          <View style={[styles.topBanner, { backgroundColor: theme.primary }]}>
+            <Text style={styles.topBannerTitle}>Trening</Text>
+            <TouchableOpacity
+              style={styles.historyBtn}
+              onPress={() => navigation.navigate("WorkoutHistory")}
+            >
+              <Ionicons name="time-outline" size={22} color="#ffffff" />
+            </TouchableOpacity>
           </View>
-        ) : (
-          <ScrollView
-            style={[
-              styles.dashboardContainer,
-              { backgroundColor: theme.background },
-            ]}
-            contentContainerStyle={{ paddingBottom: 40 }}
-          >
-            <Text style={[styles.dashboardTitle, { color: theme.text }]}>
-              Gotowy na trening?
-            </Text>
-            <View style={styles.section}>
-              <Text style={[styles.sectionHeader, { color: theme.textMuted }]}>
-                Dzisiejszy plan ({DAY_NAMES[currentDayOfWeek]})
-              </Text>
-              {todayPlans.length > 0 ? (
-                todayPlans.map((tp) => (
-                  <View
-                    key={`${tp.planId}-${tp.day}`}
-                    style={[
-                      styles.todayCard,
-                      {
-                        backgroundColor: theme.surface,
-                        borderLeftColor: theme.primary,
-                      },
-                      tp.isCustom && {
-                        borderLeftColor: theme.customCardBorder,
-                      },
-                    ]}
-                  >
-                    <View style={styles.cardHeaderRow}>
-                      <Text
-                        style={[styles.todayCardTitle, { color: theme.text }]}
-                      >
-                        {tp.planName}
-                      </Text>
-                      {tp.isCustom && (
-                        <View
-                          style={[
-                            styles.privateBadgeClean,
-                            {
-                              backgroundColor: theme.badgeBg,
-                              borderColor: theme.badgeBorder,
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.privateBadgeCleanText,
-                              { color: theme.badgeText },
-                            ]}
-                          >
-                            Własny
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                    <Text
-                      style={[styles.todayCardDesc, { color: theme.textMuted }]}
-                    >
-                      {formatExerciseCount(tp.exercises.length)} zaplanowane na
-                      dzisiaj.
-                    </Text>
-                    <TouchableOpacity
-                      style={[
-                        styles.startTodayButton,
-                        { backgroundColor: theme.primary },
-                        tp.isCustom && {
-                          backgroundColor: theme.customCardBorder,
-                        },
-                      ]}
-                      onPress={() =>
-                        handleStartFromDashboard(tp.exercises, tp.isCustom)
-                      }
-                    >
-                      <Text
-                        style={[
-                          styles.startTodayText,
-                          { color: theme.primaryText },
-                        ]}
-                      >
-                        Rozpocznij {DAY_NAMES[currentDayOfWeek]}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                ))
-              ) : (
-                <View
-                  style={[
-                    styles.restDayCard,
-                    { backgroundColor: theme.surface },
-                  ]}
-                >
-                  <Ionicons
-                    name="cafe-outline"
-                    size={36}
-                    color={theme.primary}
-                    style={{ marginBottom: 10 }}
-                  />
-                  <Text style={[styles.restDayTitle, { color: theme.text }]}>
-                    Dzień wolny!
-                  </Text>
-                  <Text
-                    style={[styles.restDayDesc, { color: theme.textMuted }]}
-                  >
-                    Nie masz dzisiaj w harmonogramie żadnego planu. Odpoczywaj
-                    lub wybierz inny dzień z listy poniżej.
-                  </Text>
-                  <TouchableOpacity
-                    style={[
-                      styles.restDayActionBtn,
-                      { borderColor: theme.primary },
-                    ]}
-                    onPress={startWorkout}
-                  >
-                    <Text
-                      style={[
-                        styles.restDayActionText,
-                        { color: theme.primary },
-                      ]}
-                    >
-                      + Rozpocznij pusty trening
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
 
-            {otherPlans.length > 0 && (
+          {isLoadingDashboard ? (
+            <View
+              style={[
+                styles.centerContainer,
+                { backgroundColor: theme.background },
+              ]}
+            >
+              <ActivityIndicator size="large" color={theme.primary} />
+            </View>
+          ) : (
+            <ScrollView
+              style={[
+                styles.dashboardContainer,
+                { backgroundColor: theme.background },
+              ]}
+              contentContainerStyle={{ paddingBottom: 110 }}
+            >
+              <Text style={[styles.dashboardTitle, { color: theme.text }]}>
+                Gotowy na trening?
+              </Text>
               <View style={styles.section}>
                 <Text
                   style={[styles.sectionHeader, { color: theme.textMuted }]}
                 >
-                  Wybierz inny dzień (Alternatywa)
+                  Dzisiejszy plan ({DAY_NAMES[currentDayOfWeek]})
                 </Text>
-                {otherPlans.map((op, index) => (
-                  <TouchableOpacity
-                    key={`${op.planId}-${op.day}-${index}`}
-                    style={[
-                      styles.otherCard,
-                      {
-                        backgroundColor: theme.surface,
-                        borderColor: theme.border,
-                      },
-                      op.isCustom && {
-                        borderLeftWidth: 3,
-                        borderLeftColor: theme.customCardBorder,
-                      },
-                    ]}
-                    onPress={() =>
-                      handleStartFromDashboard(op.exercises, op.isCustom)
-                    }
-                  >
-                    <View style={{ flex: 1 }}>
+                {todayPlans.length > 0 ? (
+                  todayPlans.map((tp) => (
+                    <View
+                      key={`${tp.planId}-${tp.day}`}
+                      style={[
+                        styles.todayCard,
+                        {
+                          backgroundColor: theme.surface,
+                          borderLeftColor: theme.primary,
+                        },
+                        tp.isCustom && {
+                          borderLeftColor: theme.customCardBorder,
+                        },
+                      ]}
+                    >
                       <View style={styles.cardHeaderRow}>
                         <Text
-                          style={[styles.otherCardTitle, { color: theme.text }]}
+                          style={[styles.todayCardTitle, { color: theme.text }]}
                         >
-                          {op.planName}
+                          {tp.planName}
                         </Text>
-                        {op.isCustom && (
+                        {tp.isCustom && (
                           <View
                             style={[
-                              styles.privateBadgeCleanSmall,
+                              styles.privateBadgeClean,
                               {
                                 backgroundColor: theme.badgeBg,
                                 borderColor: theme.badgeBorder,
@@ -600,7 +479,7 @@ export const TrainingScreen = () => {
                           >
                             <Text
                               style={[
-                                styles.privateBadgeCleanTextSmall,
+                                styles.privateBadgeCleanText,
                                 { color: theme.badgeText },
                               ]}
                             >
@@ -611,41 +490,174 @@ export const TrainingScreen = () => {
                       </View>
                       <Text
                         style={[
-                          styles.otherCardDesc,
+                          styles.todayCardDesc,
                           { color: theme.textMuted },
                         ]}
                       >
-                        - {DAY_NAMES[op.day]} (
-                        {formatExerciseCount(op.exercises.length)})
+                        {formatExerciseCount(tp.exercises.length)} zaplanowane
+                        na dzisiaj.
                       </Text>
+                      <TouchableOpacity
+                        style={[
+                          styles.startTodayButton,
+                          { backgroundColor: theme.primary },
+                          tp.isCustom && {
+                            backgroundColor: theme.customCardBorder,
+                          },
+                        ]}
+                        onPress={() =>
+                          handleStartFromDashboard(tp.exercises, tp.isCustom)
+                        }
+                      >
+                        <Text
+                          style={[
+                            styles.startTodayText,
+                            { color: theme.primaryText },
+                          ]}
+                        >
+                          Rozpocznij {DAY_NAMES[currentDayOfWeek]}
+                        </Text>
+                      </TouchableOpacity>
                     </View>
-                    <Text
-                      style={[styles.arrowIcon, { color: theme.textMuted }]}
-                    >
-                      ➔
+                  ))
+                ) : (
+                  <View
+                    style={[
+                      styles.restDayCard,
+                      { backgroundColor: theme.surface },
+                    ]}
+                  >
+                    <Ionicons
+                      name="cafe-outline"
+                      size={36}
+                      color={theme.primary}
+                      style={{ marginBottom: 10 }}
+                    />
+                    <Text style={[styles.restDayTitle, { color: theme.text }]}>
+                      Dzień wolny!
                     </Text>
-                  </TouchableOpacity>
-                ))}
+                    <Text
+                      style={[styles.restDayDesc, { color: theme.textMuted }]}
+                    >
+                      Nie masz dzisiaj w harmonogramie żadnego planu. Odpoczywaj
+                      lub wybierz inny dzień z listy poniżej.
+                    </Text>
+                    <TouchableOpacity
+                      style={[
+                        styles.restDayActionBtn,
+                        { borderColor: theme.primary },
+                      ]}
+                      onPress={startWorkout}
+                    >
+                      <Text
+                        style={[
+                          styles.restDayActionText,
+                          { color: theme.primary },
+                        ]}
+                      >
+                        + Rozpocznij pusty trening
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
-            )}
-            <View style={[styles.divider, { backgroundColor: theme.border }]} />
-            <TouchableOpacity
-              style={[
-                styles.freeWorkoutButton,
-                {
-                  backgroundColor: theme.surface,
-                  borderColor: theme.border,
-                  borderWidth: 1,
-                },
-              ]}
-              onPress={startWorkout}
-            >
-              <Text style={[styles.freeWorkoutText, { color: theme.text }]}>
-                Rozpocznij pusty trening (bez planu)
-              </Text>
-            </TouchableOpacity>
-          </ScrollView>
-        )}
+
+              {otherPlans.length > 0 && (
+                <View style={styles.section}>
+                  <Text
+                    style={[styles.sectionHeader, { color: theme.textMuted }]}
+                  >
+                    Wybierz inny dzień (Alternatywa)
+                  </Text>
+                  {otherPlans.map((op, index) => (
+                    <TouchableOpacity
+                      key={`${op.planId}-${op.day}-${index}`}
+                      style={[
+                        styles.otherCard,
+                        {
+                          backgroundColor: theme.surface,
+                          borderColor: theme.border,
+                        },
+                        op.isCustom && {
+                          borderLeftWidth: 3,
+                          borderLeftColor: theme.customCardBorder,
+                        },
+                      ]}
+                      onPress={() =>
+                        handleStartFromDashboard(op.exercises, op.isCustom)
+                      }
+                    >
+                      <View style={{ flex: 1 }}>
+                        <View style={styles.cardHeaderRow}>
+                          <Text
+                            style={[
+                              styles.otherCardTitle,
+                              { color: theme.text },
+                            ]}
+                          >
+                            {op.planName}
+                          </Text>
+                          {op.isCustom && (
+                            <View
+                              style={[
+                                styles.privateBadgeCleanSmall,
+                                {
+                                  backgroundColor: theme.badgeBg,
+                                  borderColor: theme.badgeBorder,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.privateBadgeCleanTextSmall,
+                                  { color: theme.badgeText },
+                                ]}
+                              >
+                                Własny
+                              </Text>
+                            </View>
+                          )}
+                        </View>
+                        <Text
+                          style={[
+                            styles.otherCardDesc,
+                            { color: theme.textMuted },
+                          ]}
+                        >
+                          - {DAY_NAMES[op.day]} (
+                          {formatExerciseCount(op.exercises.length)})
+                        </Text>
+                      </View>
+                      <Text
+                        style={[styles.arrowIcon, { color: theme.textMuted }]}
+                      >
+                        ➔
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+              <View
+                style={[styles.divider, { backgroundColor: theme.border }]}
+              />
+              <TouchableOpacity
+                style={[
+                  styles.freeWorkoutButton,
+                  {
+                    backgroundColor: theme.surface,
+                    borderColor: theme.border,
+                    borderWidth: 1,
+                  },
+                ]}
+                onPress={startWorkout}
+              >
+                <Text style={[styles.freeWorkoutText, { color: theme.text }]}>
+                  Rozpocznij pusty trening (bez planu)
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          )}
+        </View>
       </SafeAreaView>
     );
   }
@@ -1086,6 +1098,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     minHeight: 56,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   topBannerTitle: {
     fontSize: 20,

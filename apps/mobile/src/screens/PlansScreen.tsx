@@ -358,6 +358,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     minHeight: 56,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   title: { fontSize: 20, fontWeight: "bold", color: "#ffffff" },
   addButton: {
@@ -370,7 +372,10 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontWeight: "bold",
   },
-  listContainer: { padding: 20 },
+  listContainer: {
+    padding: 20,
+    paddingBottom: 100,
+  },
   card: {
     padding: 16,
     borderRadius: 12,
