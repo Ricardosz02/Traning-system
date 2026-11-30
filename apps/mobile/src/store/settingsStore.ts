@@ -5,6 +5,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 interface SettingsState {
   weightUnit: "kg" | "lbs";
   setWeightUnit: (unit: "kg" | "lbs") => void;
+  vibrationEnabled: boolean;
+  toggleVibration: () => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -12,6 +14,9 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       weightUnit: "kg",
       setWeightUnit: (unit) => set({ weightUnit: unit }),
+      vibrationEnabled: true,
+      toggleVibration: () =>
+        set((state) => ({ vibrationEnabled: !state.vibrationEnabled })),
     }),
     {
       name: "app-settings",

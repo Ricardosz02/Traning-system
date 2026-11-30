@@ -56,7 +56,8 @@ export const ProfileScreen = () => {
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-  const { weightUnit, setWeightUnit } = useSettingsStore();
+  const { weightUnit, setWeightUnit, vibrationEnabled, toggleVibration } =
+    useSettingsStore();
 
   const [isEmailModalVisible, setIsEmailModalVisible] = useState(false);
   const [newEmail, setNewEmail] = useState("");
@@ -544,6 +545,18 @@ export const ProfileScreen = () => {
                     </Text>
                   </TouchableOpacity>
                 </View>
+              }
+            />
+            <SettingsRow
+              icon="phone-portrait-outline"
+              title="Wibracje stopera"
+              rightElement={
+                <Switch
+                  value={vibrationEnabled}
+                  onValueChange={toggleVibration}
+                  trackColor={{ false: "#767577", true: theme.primary }}
+                  thumbColor={Platform.OS === "ios" ? "#ffffff" : "#f4f3f4"}
+                />
               }
             />
           </View>

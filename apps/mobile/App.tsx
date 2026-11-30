@@ -25,6 +25,7 @@ import {
   AuthStackParamList,
   AppStackParamList,
 } from "./src/types/navigation.types";
+import { ThemeTransitionOverlay } from "./src/components/ThemeTransitionOverlay";
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const AppStack = createNativeStackNavigator<AppStackParamList>();
@@ -128,7 +129,10 @@ const NavigationWrapper = () => {
 export default function App() {
   return (
     <AuthProvider>
-      <NavigationWrapper />
+      <View style={{ flex: 1 }}>
+        <NavigationWrapper />
+        <ThemeTransitionOverlay />
+      </View>
     </AuthProvider>
   );
 }
