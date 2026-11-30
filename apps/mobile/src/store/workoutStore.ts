@@ -1,5 +1,21 @@
 import { create } from "zustand";
 
+export const isTimeBasedExercise = (name: string): boolean => {
+  const n = name.toLowerCase();
+  return (
+    n.includes("deska") ||
+    n.includes("plank") ||
+    n.includes("zwis") ||
+    n.includes("krzesełko") ||
+    n.includes("wall sit") ||
+    n.includes("l-sit") ||
+    n.includes("hold") ||
+    n.includes("izometr") ||
+    n.includes("spacer farmera") ||
+    n.includes("farmer")
+  );
+};
+
 export interface WorkoutSet {
   id: string;
   weight: number;
@@ -15,6 +31,7 @@ export interface WorkoutExercise {
   name: string;
   videoUrl?: string;
   restTime: number;
+  isTimeBased?: boolean;
   sets: WorkoutSet[];
 }
 
@@ -44,6 +61,7 @@ interface WorkoutStore {
   startWorkoutFromPlan: (plannedExercises: PlannedExerciseInput[]) => void;
   endWorkout: () => void;
   addExercise: (exerciseId: string, name: string) => void;
+  toggleExerciseMode: (exerciseId: string) => void;
   addSet: (exerciseId: string) => void;
   updateSet: (
     exerciseId: string,
@@ -74,6 +92,8 @@ export const useWorkoutStore = create<WorkoutStore>((set) => ({
     set(() => {
       const exercises: WorkoutExercise[] = plannedExercises.map(
         (planEx, index) => {
+          const timeBased = isTimeBasedExercise(planEx.name);
+
           const sets: WorkoutSet[] = Array.from({
             length: planEx.targetSets,
           }).map((_, setIndex) => {
@@ -85,7 +105,7 @@ export const useWorkoutStore = create<WorkoutStore>((set) => ({
               id: `${Date.now()}-${index}-${setIndex}`,
               weight: historySet?.weight ?? fallbackSet?.weight ?? 0,
               reps: historySet?.reps ?? fallbackSet?.reps ?? 0,
-              rpe: historySet?.rpe ?? fallbackSet?.rpe ?? 8,
+              rpe: timeBased ? 0 : (historySet?.rpe ?? fallbackSet?.rpe ?? 8),
               restTime:
                 planEx.restTime ??
                 historySet?.restTime ??
@@ -101,6 +121,7 @@ export const useWorkoutStore = create<WorkoutStore>((set) => ({
             name: planEx.name,
             videoUrl: planEx.videoUrl,
             restTime: planEx.restTime || 90,
+            isTimeBased: isTimeBasedExercise(planEx.name),
             sets,
           };
         },
@@ -131,9 +152,26 @@ export const useWorkoutStore = create<WorkoutStore>((set) => ({
           exerciseId,
           name,
           restTime: 90,
+          isTimeBased: isTimeBasedExercise(name),
           sets: [],
         },
       ],
+    })),
+
+  toggleExerciseMode: (exerciseId) =>
+    set((state) => ({
+      exercises: state.exercises.map((ex) => {
+        if (ex.id !== exerciseId) return ex;
+        const nextIsTimeBased = !ex.isTimeBased;
+        return {
+          ...ex,
+          isTimeBased: nextIsTimeBased,
+          sets: ex.sets.map((s) => ({
+            ...s,
+            rpe: nextIsTimeBased ? 0 : s.rpe || 8,
+          })),
+        };
+      }),
     })),
 
   addSet: (exerciseId) =>
@@ -145,7 +183,7 @@ export const useWorkoutStore = create<WorkoutStore>((set) => ({
             id: Date.now().toString(),
             weight: lastSet ? lastSet.weight : 0,
             reps: lastSet ? lastSet.reps : 0,
-            rpe: lastSet ? lastSet.rpe : 8,
+            rpe: ex.isTimeBased ? 0 : lastSet ? lastSet.rpe : 8,
             restTime: lastSet ? lastSet.restTime : ex.restTime || 90,
             completed: false,
           };

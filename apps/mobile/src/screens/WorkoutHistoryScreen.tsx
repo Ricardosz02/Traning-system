@@ -22,6 +22,7 @@ import {
   MAP_REGION_LABELS,
   DB_MUSCLE_TO_REGION,
 } from "../components/MuscleMap";
+import { isTimeBasedExercise } from "../store/workoutStore";
 import { useThemeStore } from "../store/themeStore";
 import { useSettingsStore } from "../store/settingsStore";
 import { colors } from "../theme/colors";
@@ -130,6 +131,17 @@ export const WorkoutHistoryScreen = () => {
     return `${Number(kgValue.toFixed(1))} kg`;
   };
 
+  const formatSetDisplay = (
+    exerciseName: string,
+    weight: number,
+    reps: number,
+  ) => {
+    if (isTimeBasedExercise(exerciseName)) {
+      return weight > 0 ? `+${formatWeight(weight)} • ${reps}s` : `${reps}s`;
+    }
+    return `${formatWeight(weight)} × ${reps}`;
+  };
+
   const weekDays = useMemo(() => {
     const today = new Date();
     const monday = getMondayOfWeek(today);
@@ -192,7 +204,10 @@ export const WorkoutHistoryScreen = () => {
         volTotal += w.totalVolume;
         w.exercises.forEach((ex) => {
           const exSets = ex.sets.length;
-          const exVol = ex.sets.reduce((acc, s) => acc + s.weight * s.reps, 0);
+          const timeBased = isTimeBasedExercise(ex.exerciseName);
+          const exVol = timeBased
+            ? 0
+            : ex.sets.reduce((acc, s) => acc + s.weight * s.reps, 0);
           setsTotal += exSets;
 
           const regionsForEx = new Set<MapMuscleRegion>();
@@ -687,7 +702,11 @@ export const WorkoutHistoryScreen = () => {
                         <Text
                           style={[styles.setBadgeText, { color: theme.text }]}
                         >
-                          {formatWeight(s.weight)} × {s.reps}
+                          {formatSetDisplay(
+                            item.exercise.exerciseName,
+                            s.weight,
+                            s.reps,
+                          )}
                         </Text>
                         {s.rpe !== null && s.rpe > 0 && (
                           <Text
@@ -852,7 +871,11 @@ export const WorkoutHistoryScreen = () => {
                                 { color: theme.text },
                               ]}
                             >
-                              {formatWeight(s.weight)} × {s.reps}
+                              {formatSetDisplay(
+                                ex.exerciseName,
+                                s.weight,
+                                s.reps,
+                              )}
                             </Text>
                             {s.rpe !== null && s.rpe > 0 && (
                               <Text

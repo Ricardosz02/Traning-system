@@ -114,6 +114,7 @@ export const saveWorkoutSession = async (
   exercises: WorkoutExercise[],
 ) => {
   const totalVolume = exercises.reduce((acc, ex) => {
+    if (ex.isTimeBased) return acc;
     return (
       acc +
       ex.sets.reduce((setAcc: number, set: any) => {

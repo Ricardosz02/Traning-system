@@ -116,6 +116,7 @@ export const TrainingScreen = () => {
     endWorkout,
     exercises,
     addSet,
+    toggleExerciseMode,
   } = useWorkoutStore();
 
   const [isModalVisible, setModalVisible] = useState(false);
@@ -353,7 +354,10 @@ export const TrainingScreen = () => {
         if (set.completed) {
           hasCompletedInEx = true;
           completedSets += 1;
-          totalVolumeKg += (Number(set.weight) || 0) * (Number(set.reps) || 0);
+          if (!ex.isTimeBased) {
+            totalVolumeKg +=
+              (Number(set.weight) || 0) * (Number(set.reps) || 0);
+          }
           const numericRpe = Number(set.rpe);
           if (numericRpe > 0) {
             rpeSum += numericRpe;
@@ -725,6 +729,32 @@ export const TrainingScreen = () => {
                     <Text style={[styles.exerciseName, { color: theme.text }]}>
                       {ex.name}
                     </Text>
+
+                    <TouchableOpacity
+                      style={[
+                        styles.modeBadge,
+                        {
+                          backgroundColor: theme.background,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                      onPress={() => toggleExerciseMode(ex.id)}
+                    >
+                      <Ionicons
+                        name={
+                          ex.isTimeBased ? "timer-outline" : "repeat-outline"
+                        }
+                        size={14}
+                        color={theme.primary}
+                        style={{ marginRight: 4 }}
+                      />
+                      <Text
+                        style={[styles.modeBadgeText, { color: theme.text }]}
+                      >
+                        {ex.isTimeBased ? "Czas (s)" : "Powt."}
+                      </Text>
+                    </TouchableOpacity>
+
                     {hasVideo && (
                       <TouchableOpacity
                         onPress={() => {
@@ -765,13 +795,15 @@ export const TrainingScreen = () => {
                     <Text
                       style={[styles.headerText, { color: theme.textMuted }]}
                     >
-                      Powt.
+                      {ex.isTimeBased ? "Czas(s)" : "Powt."}
                     </Text>
-                    <Text
-                      style={[styles.headerText, { color: theme.textMuted }]}
-                    >
-                      RPE
-                    </Text>
+                    {!ex.isTimeBased && (
+                      <Text
+                        style={[styles.headerText, { color: theme.textMuted }]}
+                      >
+                        RPE
+                      </Text>
+                    )}
                     <Text
                       style={[styles.headerText, { color: theme.textMuted }]}
                     >
@@ -790,6 +822,7 @@ export const TrainingScreen = () => {
                       exerciseId={ex.id}
                       item={set}
                       index={index}
+                      isTimeBased={ex.isTimeBased}
                     />
                   ))}
 
@@ -1205,6 +1238,19 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   exerciseName: { fontSize: 18, fontWeight: "bold", flex: 1 },
+  modeBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    borderWidth: 1,
+    marginHorizontal: 8,
+  },
+  modeBadgeText: {
+    fontSize: 11,
+    fontWeight: "bold",
+  },
   columnHeaders: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -1215,7 +1261,7 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 12,
     fontWeight: "bold",
-    width: 38,
+    minWidth: 42,
     textAlign: "center",
   },
   addSetButton: {

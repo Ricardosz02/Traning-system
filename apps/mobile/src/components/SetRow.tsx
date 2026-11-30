@@ -16,11 +16,17 @@ interface SetRowProps {
   exerciseId: string;
   item: WorkoutSet;
   index: number;
+  isTimeBased?: boolean;
 }
 
 const KG_TO_LBS = 2.20462;
 
-export const SetRow = ({ exerciseId, item, index }: SetRowProps) => {
+export const SetRow = ({
+  exerciseId,
+  item,
+  index,
+  isTimeBased = false,
+}: SetRowProps) => {
   const updateSet = useWorkoutStore((state) => state.updateSet);
   const { weightUnit } = useSettingsStore();
 
@@ -116,7 +122,7 @@ export const SetRow = ({ exerciseId, item, index }: SetRowProps) => {
           keyboardType="numeric"
           value={displayWeight}
           onChangeText={(text) => handleChange("weight", text)}
-          placeholder={weightUnit}
+          placeholder={isTimeBased ? `+${weightUnit}` : weightUnit}
           placeholderTextColor={isDarkMode ? "#6b7280" : "#94a3b8"}
           editable={!item.completed}
         />
@@ -128,30 +134,32 @@ export const SetRow = ({ exerciseId, item, index }: SetRowProps) => {
           keyboardType="numeric"
           value={item.reps === 0 ? "" : item.reps.toString()}
           onChangeText={(text) => handleChange("reps", text)}
-          placeholder="powt."
+          placeholder={isTimeBased ? "sek" : "powt."}
           placeholderTextColor={isDarkMode ? "#6b7280" : "#94a3b8"}
           editable={!item.completed}
         />
       </View>
 
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={rpeInputStyle}
-          keyboardType="numeric"
-          value={item.rpe === 0 ? "" : item.rpe.toString()}
-          onChangeText={(text) => handleChange("rpe", text)}
-          placeholder="RPE"
-          placeholderTextColor={isDarkMode ? "#60a5fa" : "#7dd3fc"}
-          maxLength={4}
-          editable={!item.completed}
-        />
-      </View>
+      {!isTimeBased && (
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={rpeInputStyle}
+            keyboardType="numeric"
+            value={item.rpe === 0 ? "" : item.rpe.toString()}
+            onChangeText={(text) => handleChange("rpe", text)}
+            placeholder="RPE"
+            placeholderTextColor={isDarkMode ? "#60a5fa" : "#7dd3fc"}
+            maxLength={4}
+            editable={!item.completed}
+          />
+        </View>
+      )}
 
       <View style={styles.inputContainer}>
         <TextInput
           style={timeInputStyle}
           keyboardType="numeric"
-          value={!item.rpe ? "" : item.rpe.toString()}
+          value={!item.restTime ? "" : item.restTime.toString()}
           onChangeText={(text) => handleChange("restTime", text)}
           placeholder="sek"
           placeholderTextColor={isDarkMode ? "#fbbf24" : "#fcd34d"}
