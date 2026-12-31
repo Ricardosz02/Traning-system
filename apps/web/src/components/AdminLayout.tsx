@@ -3,9 +3,10 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { supabase } from "../config/supabaseClient";
 
 const navItems = [
-  { to: "/dashboard", label: "Pulpit (wkrótce Statystyki)" },
+  { to: "/dashboard", label: "Pulpit i statystyki" },
   { to: "/exercises", label: "Baza ćwiczeń" },
   { to: "/add-exercise", label: "Dodaj ćwiczenie" },
+  { to: "/plans", label: "Szablony planów" },
   { to: "/users", label: "Użytkownicy i RODO" },
 ];
 

@@ -42,3 +42,24 @@ export interface Profile {
   avatar_url?: string | null;
   created_at: string;
 }
+
+export interface TrainingPlan {
+  id: string;
+  user_id: string;
+  name: string;
+  description: string | null;
+  is_template?: boolean;
+  created_at: string;
+}
+
+export interface PlanExercise {
+  id: string;
+  plan_id: string;
+  exercise_id: string;
+  day_of_week: number;
+  order_in_day: number;
+  target_sets: number | null;
+  target_reps: string | null;
+  rest_time: number | null;
+  created_at: string;
+}

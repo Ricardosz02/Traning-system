@@ -9,6 +9,8 @@ import { EditExercise } from "./pages/EditExercise";
 import { Users } from "./pages/Users";
 import { ProtectedAdminRoute } from "./components/ProtectedAdminRoute";
 import { AdminLayout } from "./components/AdminLayout";
+import { Plans } from "./pages/Plans";
+import { PlanEditor } from "./pages/PlanEditor";
 
 const App: React.FC = () => {
   return (
@@ -23,11 +25,14 @@ const App: React.FC = () => {
             <Route path="/exercises" element={<Exercises />} />
             <Route path="/add-exercise" element={<AddExercise />} />
             <Route path="/edit-exercise/:id" element={<EditExercise />} />
+            <Route path="/plans" element={<Plans />} />
+            <Route path="/plans/new" element={<PlanEditor />} />
+            <Route path="/plans/edit/:id" element={<PlanEditor />} />
             <Route path="/users" element={<Users />} />
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/exercises" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );
