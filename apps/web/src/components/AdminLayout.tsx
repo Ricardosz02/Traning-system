@@ -3,7 +3,8 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { supabase } from "../config/supabaseClient";
 
 const navItems = [
-  { to: "/dashboard", label: "Baza ćwiczeń (wkrótce Statystyki)" },
+  { to: "/dashboard", label: "Pulpit (wkrótce Statystyki)" },
+  { to: "/exercises", label: "Baza ćwiczeń" },
   { to: "/add-exercise", label: "Dodaj ćwiczenie" },
   { to: "/users", label: "Użytkownicy i RODO" },
 ];
@@ -67,7 +68,7 @@ const styles: Record<string, React.CSSProperties> = {
   wrapper: {
     display: "flex",
     minHeight: "100vh",
-    backgroundColor: "#f8fafc",
+    backgroundColor: "#f1f5f9",
     fontFamily: "system-ui, -apple-system, sans-serif",
   },
   sidebar: {
@@ -84,6 +85,7 @@ const styles: Record<string, React.CSSProperties> = {
     margin: 0,
     fontSize: "20px",
     fontWeight: 700,
+    color: "#f8fafc",
   },
   subtitle: {
     margin: "4px 0 24px 0",

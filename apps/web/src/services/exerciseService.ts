@@ -1,6 +1,11 @@
 import { supabase } from "../config/supabaseClient";
 import type { Exercise } from "../types/database.types";
 
+export type ExercisePayload = Omit<
+  Exercise,
+  "id" | "created_at" | "target_muscles"
+>;
+
 export const getExercises = async (): Promise<Exercise[]> => {
   const { data, error } = await supabase
     .from("exercises")
@@ -13,32 +18,6 @@ export const getExercises = async (): Promise<Exercise[]> => {
   }
 
   return data as Exercise[];
-};
-
-export const addExercise = async (
-  newExercise: Omit<Exercise, "id" | "created_at">,
-): Promise<Exercise> => {
-  const { data, error } = await supabase
-    .from("exercises")
-    .insert([newExercise])
-    .select()
-    .single();
-
-  if (error) {
-    console.error("Błąd serwisu podczas dodawania ćwiczenia:", error.message);
-    throw new Error("Nie udało się dodać ćwiczenia.");
-  }
-
-  return data as Exercise;
-};
-
-export const deleteExercise = async (id: string): Promise<void> => {
-  const { error } = await supabase.from("exercises").delete().eq("id", id);
-
-  if (error) {
-    console.error("Błąd serwisu podczas usuwania ćwiczenia:", error.message);
-    throw new Error("Nie udało się usunąć ćwiczenia.");
-  }
 };
 
 export const getExerciseById = async (id: string): Promise<Exercise> => {
@@ -56,13 +35,40 @@ export const getExerciseById = async (id: string): Promise<Exercise> => {
   return data as Exercise;
 };
 
-export const updateExercise = async (
-  id: string,
-  updatedData: Omit<Exercise, "id" | "created_at">,
+export const addExercise = async (
+  newExercise: ExercisePayload,
 ): Promise<Exercise> => {
   const { data, error } = await supabase
     .from("exercises")
-    .update(updatedData)
+    .insert([
+      {
+        ...newExercise,
+        description: newExercise.description?.trim() || null,
+        video_url: newExercise.video_url?.trim() || null,
+      },
+    ])
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Błąd serwisu podczas dodawania ćwiczenia:", error.message);
+    throw new Error("Nie udało się dodać ćwiczenia.");
+  }
+
+  return data as Exercise;
+};
+
+export const updateExercise = async (
+  id: string,
+  updatedData: ExercisePayload,
+): Promise<Exercise> => {
+  const { data, error } = await supabase
+    .from("exercises")
+    .update({
+      ...updatedData,
+      description: updatedData.description?.trim() || null,
+      video_url: updatedData.video_url?.trim() || null,
+    })
     .eq("id", id)
     .select()
     .single();
@@ -73,4 +79,18 @@ export const updateExercise = async (
   }
 
   return data as Exercise;
+};
+
+export const deleteExercise = async (id: string): Promise<void> => {
+  const { error } = await supabase.from("exercises").delete().eq("id", id);
+
+  if (error) {
+    console.error("Błąd serwisu podczas usuwania ćwiczenia:", error);
+    if (error.code === "23503") {
+      throw new Error(
+        "Nie można usunąć ćwiczenia, ponieważ jest powiązane z historycznymi sesjami lub planami użytkowników.",
+      );
+    }
+    throw new Error("Nie udało się usunąć ćwiczenia.");
+  }
 };
